@@ -1,0 +1,59 @@
+create student_data.csv
+1,John Doe,Mathematics,A
+2,Jane Smith,Science,B
+3,Emily Davis,Mathematics,C
+4,Michael Brown,History,A
+5,Lucas White,Mathematics,B
+6,Anna Johnson,Science,A
+7,Paul Walker,History,B
+8,Emma Wilson,Mathematics,A
+9,Olivia Brown,Science,C
+10,James Smith,History,A
+
+
+ - In terminal 1
+# Put the student_data.csv file into HDFS
+hdfs dfs -put /home/cloudera/Desktop/student_data.csv /user/cloudera/
+
+- In terminal 2 
+hive 
+
+-- Step 1: Create a Database
+CREATE DATABASE IF NOT EXISTS demo_db;
+USE demo_db;
+
+-- Step 2: Create a Table
+CREATE TABLE student_data (
+    student_id INT,
+    student_name STRING,
+    course STRING,
+    grade STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+-- Step 3: Load Data into the Table
+LOAD DATA INPATH '/user/cloudera/student_data.csv'
+INTO TABLE student_data;
+
+-- Step 4: Create an Index on 'course' column
+CREATE INDEX idx_course
+ON TABLE student_data (course)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+-- Step 5: Rebuild the Index
+ALTER INDEX idx_course ON student_data REBUILD;
+
+-- Step 6: Query Indexed Table
+SELECT * FROM student_data
+WHERE course = 'Mathematics';
+
+-- Step 7: Display Query Execution Plan (to check index usage)
+EXPLAIN SELECT * FROM student_data
+WHERE course = 'Mathematics';
+
+-- Step 8: Drop Index and Table (cleanup)
+DROP INDEX IF EXISTS idx_course ON student_data;
+DROP TABLE IF EXISTS student_data;
