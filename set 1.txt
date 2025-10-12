@@ -10,11 +10,11 @@ mapper.py :-
 import sys
 def mapper():
     for line in sys.stdin:
-         line=line.strip()
-         words=line.spilt()
-         for word in words:
-             print("%s\t%d"%(word,1))
-if __name__=="__main__":
+        line = line.strip()
+        words = line.split()     
+        for word in words:
+            print("%s\t%d" % (word, 1))
+if __name__ == "__main__":
     mapper()
 
 reducer.py :-
@@ -119,3 +119,4 @@ chmod +x mapper.py
 chmod +x reducer.py 
 cat input.txt | python mapper.py
 cat input.txt | python mapper.py | sort | python reducer.py
+
