@@ -27,7 +27,7 @@ hdfs dfs -put /home/cloudera/Desktop/employee_data.csv /user/cloudera/
 hdfs dfs -ls
 
 Teerminal-2:
-Pig -x local
+pig -x local
 1. Loading the employee dataset.
 
 employee_data = LOAD '/home/cloudera/Desktop/employee_data.csv'
@@ -109,3 +109,4 @@ total_sales = FOREACH grouped
                        SUM(flat_data.amount) AS total_sales;
 
 DUMP total_sales;
+
