@@ -1,0 +1,107 @@
+1)
+
+Code:-
+#step-1 
+student_data_maths.csv
+101,John Doe,22,A
+102,Jane Smith,21,B
+
+# step 2 
+student_data_science.csv
+201,Emily Davis,23,A
+202,Michael Brown,24,B
+
+Terminal-1 
+hdfs dfs -put /home/cloudera/Desktop/student_data_maths.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/student_data_science.csv /user/cloudera/
+hdfs dfs -ls
+
+1. Start the hive
+hive
+2. Create the database 
+CREATE DATABASE IF NOT EXISTS student_db;
+USE student_db;
+
+3. Create a partitioned table 
+
+CREATE TABLE student_data (
+    student_id INT,
+    student_name STRING,
+    age INT,
+    grade STRING
+)
+PARTITIONED BY (course STRING)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+4. Load data into partitioned table
+
+ALTER TABLE student_data ADD PARTITION (course='Mathematics');
+LOAD DATA INPATH '/user/cloudera/student_data_maths.csv'
+INTO TABLE student_data PARTITION (course='Mathematics');
+
+ALTER TABLE student_data ADD PARTITION (course='Science');
+LOAD DATA INPATH '/user/cloudera/student_data_science.csv'
+INTO TABLE student_data PARTITION (course='Science');
+
+5. Display available partitions
+
+SHOW PARTITIONS student_data;
+2)
+
+Code:-
+
+student_data.csv
+1,John Doe,Mathematics,A
+2,Jane Smith,Science,B
+3,Emily Davis,Mathematics,C
+4,Michael Brown,History,A
+5,Lucas White,Mathematics,B
+6,Anna Johnson,Science,A
+7,Paul Walker,History,B
+8,Emma Wilson,Mathematics,A
+9,Olivia Brown,Science,C
+10,James Smith,History,A
+
+TERMINAL 1-
+hdfs dfs -put /home/cloudera/Desktop/student_data.csv /user/cloudera/
+
+1. Start the hive
+hive
+
+2. Create a database
+
+CREATE DATABASE IF NOT EXISTS demo_db;
+USE demo_db;
+
+3. Create a table
+
+CREATE DATABASE IF NOT EXISTS demo_db;
+USE demo_db;
+
+-- Step 2: Create a Table
+CREATE TABLE student_data (
+    student_id INT,
+    student_name STRING,
+    course STRING,
+    grade STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+4. Load data into the table
+
+LOAD DATA INPATH '/user/cloudera/student_data.csv'
+INTO TABLE student_data;
+
+5. Create an index on the 'course' column
+
+CREATE INDEX idx_course
+ON TABLE student_data (course)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+ALTER INDEX idx_course ON student_data REBUILD;
+

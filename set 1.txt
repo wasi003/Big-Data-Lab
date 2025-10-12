@@ -1,0 +1,121 @@
+1-
+
+Input.txt :-
+hadoop is great 
+hadoop is scalable 
+hadoop is open-source
+
+mapper.py :-
+#!/usr/bin/env python3
+import sys
+def mapper():
+    for line in sys.stdin:
+         line=line.strip()
+         words=line.spilt()
+         for word in words:
+             print("%s\t%d"%(word,1))
+if __name__=="__main__":
+    mapper()
+
+reducer.py :-
+#!/usr/bin/env python3 
+import sys 
+def reducer(): 
+      current_word = None 
+      current_count = 0 
+      for line in sys.stdin: 
+             line = line.strip() 
+             word, count = line.split('\t') 
+             try: 
+                    count = int(count) 
+             except ValueError: 
+                     continue
+             if current_word == word: 
+                   current_count += count 
+             else: 
+                    if current_word:
+                        print("%s\t%d" % (current_word, current_count)) 
+                    current_word = word 
+                    current_count = count  
+if __name__ == "__main__": 
+        reducer()
+
+    (I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/input 
+hdfs dfs -ls
+
+    (ii). Create three files and type the corresponding content 
+mapper.py,reducer.py,input.txt
+    (iii). List the files and directory 
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/input
+hdfs dfs -ls
+
+    (Iv). Make the mapper and reducer scripts 
+chmod +x mapper.py 
+chmod +x reducer.py 
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py
+
+2-
+
+Input.txt :-
+hadoop is great 
+hadoop is scalable 
+hadoop is open-source
+
+mapper.py :-
+#!/usr/bin/env python3
+import sys
+stopwords = ["is", "a", "the", "for", "and", "of", "to", "in", "on", "with", "by", "it"]
+def mapper():
+    for line in sys.stdin:
+       line = line.strip().lower() 
+       words = line.split() # Split the line into words
+       for word in words:
+           if word not in stopwords:
+               print("%s\t%d" % (word, 1)) 
+if __name__ == "__main__":
+      mapper()
+
+reducer.py :-
+#!/usr/bin/env python3 
+import sys 
+def reducer(): 
+      current_word = None 
+      current_count = 0 
+      for line in sys.stdin: 
+             line = line.strip() 
+             word, count = line.split('\t') 
+             try: 
+                    count = int(count) 
+             except ValueError: 
+                     continue
+             if current_word == word: 
+                   current_count += count 
+             else: 
+                    if current_word:
+                        print("%s\t%d" % (current_word, current_count)) 
+                    current_word = word 
+                    current_count = count  
+      if current_word == word:
+                print("%s\t%d" % (current_word, current_count))
+if __name__ == "__main__": 
+        reducer()
+
+    (I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/Input 
+hdfs dfs -ls
+
+    (ii). Create three files and type the corresponding content 
+input.txt ,mapper.py,reducer.py
+    (iii). List the files and directory 
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/Input
+hdfs dfs -ls
+
+    (Iv). Make the mapper and reducer scripts
+chmod +x mapper.py 
+chmod +x reducer.py 
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py

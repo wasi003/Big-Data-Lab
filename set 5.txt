@@ -1,0 +1,113 @@
+1)
+
+Input.txt :-
+hadoop is great 
+hadoop is scalable 
+hadoop is open-source
+
+mapper.py :-
+#!/usr/bin/env python3
+import sys
+stopwords = ["is", "a", "the", "for", "and", "of", "to", "in", "on", "with", "by", "it"]
+def mapper():
+    for line in sys.stdin:
+       line = line.strip().lower() 
+       words = line.split() # Split the line into words
+       for word in words:
+           if word not in stopwords:
+               print("%s\t%d" % (word, 1)) 
+if __name__ == "__main__":
+      mapper()
+
+reducer.py :-
+#!/usr/bin/env python3 
+import sys 
+def reducer(): 
+      current_word = None 
+      current_count = 0 
+      for line in sys.stdin: 
+             line = line.strip() 
+             word, count = line.split('\t') 
+             try: 
+                    count = int(count) 
+             except ValueError: 
+                     continue
+             if current_word == word: 
+                   current_count += count 
+             else: 
+                    if current_word:
+                        print("%s\t%d" % (current_word, current_count)) 
+                    current_word = word 
+                    current_count = count  
+      if current_word == word:
+                print("%s\t%d" % (current_word, current_count))
+if __name__ == "__main__": 
+        reducer()
+
+    (I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/Input 
+hdfs dfs -ls
+
+    (ii). Create three files and type the corresponding content 
+input.txt ,mapper.py,reducer.py
+    (iii). List the files and directory 
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/Input
+hdfs dfs -ls
+
+    (Iv). Make the mapper and reducer scripts
+chmod +x mapper.py 
+chmod +x reducer.py 
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py
+
+
+2)
+
+employee_data.csv:
+emp_id,emp_name,department_id,Salary,age
+1,John Doe,101,85000,35
+2,Jane Smith,102,72000,45
+3,David Brown,101,95000,40
+4,Mary Johnson,103,60000,29
+5,Michael Lee,102,68000,32
+6,Alice White,101,73000,28
+7,Robert Green,104,55000,36
+8,Susan Black,103,78000,33
+9,James Davis,104,51000,25
+10,Linda Clark,101,99000,38
+
+department_data.csv:
+department_id,department_name
+101,Engineering
+102,Marketing
+103,Sales
+104,HR
+105,Operations
+
+Terminal-1:
+hdfs dfs -put /home/cloudera/Desktop/department_data.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/employee_data.csv /user/cloudera/
+hdfs dfs -ls
+
+Teerminal-2:
+Pig -x local
+
+1. Loading the employee dataset.
+
+employee_data = LOAD '/home/cloudera/Desktop/employee_data.csv'
+    USING PigStorage(',')
+    AS (emp_id:int, emp_name:chararray, department_id:int, salary:float, age:int);
+
+2. Loading the department dataset
+
+department_data = LOAD '/home/cloudera/Desktop/department_data.csv'
+    USING PigStorage(',')
+    AS (department_id:int, department_name:chararray);
+
+3. Filter employee with salary greater than 70000 and age greater than 30
+
+filtered_employees = FILTER employee_data BY salary > 70000 AND age > 30;
+DUMP filtered_employees;
+
+

@@ -1,0 +1,121 @@
+1)
+
+Input.txt :-
+hadoop is great 
+hadoop is scalable 
+hadoop is open-source
+
+mapper.py :-
+#!/usr/bin/env python3
+import sys
+stopwords = ["is", "a", "the", "for", "and", "of", "to", "in", "on", "with", "by", "it"]
+def mapper():
+    for line in sys.stdin:
+       line = line.strip().lower() 
+       words = line.split() # Split the line into words
+       for word in words:
+           if word not in stopwords:
+               print("%s\t%d" % (word, 1)) 
+if __name__ == "__main__":
+      mapper()
+
+reducer.py :-
+#!/usr/bin/env python3 
+import sys 
+def reducer(): 
+      current_word = None 
+      current_count = 0 
+      for line in sys.stdin: 
+             line = line.strip() 
+             word, count = line.split('\t') 
+             try: 
+                    count = int(count) 
+             except ValueError: 
+                     continue
+             if current_word == word: 
+                   current_count += count 
+             else: 
+                    if current_word:
+                        print("%s\t%d" % (current_word, current_count)) 
+                    current_word = word 
+                    current_count = count  
+      if current_word == word:
+                print("%s\t%d" % (current_word, current_count))
+if __name__ == "__main__": 
+        reducer()
+
+    (I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/Input 
+hdfs dfs -ls
+
+    (ii). Create three files and type the corresponding content 
+input.txt ,mapper.py,reducer.py
+    (iii). List the files and directory 
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/Input
+hdfs dfs -ls
+
+    (Iv). Make the mapper and reducer scripts
+chmod +x mapper.py 
+chmod +x reducer.py 
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py
+
+2)
+product_data.csv
+product_id,product_name,price,category
+P001,Laptop,500.0,Electronics
+P002,Smartphone,300.0,Electronics
+P003,Refrigerator,700.0,Appliances
+P004,Headphones,100.0,Electronics
+P005,Microwave,150.0,Appliances
+
+sales_data.csv
+order_id,product_id,quantity,order_date
+1,P001,2,2024-01-15
+2,P002,1,2024-02-05
+3,P003,1,2024-01-25
+4,P004,5,2024-03-12
+5,P005,3,2024-01-30
+
+terminal -1 
+hdfs dfs -put /home/cloudera/Desktop/product_data.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/sales_data.csv /user/cloudera/
+hdfs dfs -ls 
+
+terminal 2
+pig -x local 
+
+
+1. Load the product dataset
+
+product_data = LOAD '/home/cloudera/Desktop/product_data.csv' USING PigStorage(',')
+    AS (product_id:chararray, product_name:chararray, price:float, category:chararray);
+
+2. Load the sales dataset
+
+sales_data = LOAD '/home/cloudera/Desktop/sales_data.csv' USING PigStorage(',')
+    AS (order_id:int, product_id:chararray, quantity:int, order_date:chararray);
+
+3. Join filtered products with grouped sales
+
+filtered_products = FILTER product_data BY category == 'Electronics';
+
+grouped_sales = GROUP sales_data BY product_id;
+
+joined_data = JOIN sales_data BY product_id, filtered_products BY product_id;
+
+4. Calculate total sales per product
+
+flat_data = FOREACH joined_data
+            GENERATE
+                filtered_products::product_name AS product_name,
+                (sales_data::quantity * filtered_products::price) AS amount;
+
+grouped = GROUP flat_data BY product_name;
+
+total_sales = FOREACH grouped
+              GENERATE group AS product_name,
+                       SUM(flat_data.amount) AS total_sales;
+
+DUMP total_sales;

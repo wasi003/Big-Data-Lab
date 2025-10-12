@@ -1,0 +1,91 @@
+1
+sales.csv file 
+order_id,product_name,category,price,quantity,order_date
+1,Laptop,Electronics,500.0,2,2024-01-15
+2,Smartphone,Electronics,300.0,1,2024-02-05
+3,Refrigerator,Appliances,700.0,1,2024-01-25
+4,Headphones,Electronics,100.0,5,2024-03-12
+5,Microwave,Appliances,150.0,3,2024-01-30
+
+hdfs dfs -put /home/cloudera/Desktop/sales.csv /user/cloudera/
+hdfd dfs -ls
+
+1. Start the Pig
+hive
+
+CREATE DATABASE IF NOT EXISTS sales_db;
+USE sales_db;
+
+2. Create the table for product ( product id, product name, category and price)
+
+CREATE TABLE sales_data (
+    order_id INT,
+    product_name STRING,
+    category STRING,
+    price FLOAT,
+    quantity INT,
+    order_date STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+3. Load the table 
+
+LOAD DATA INPATH '/user/cloudera/sales.csv' INTO TABLE sales_data;
+
+4. Display all data 
+
+DUMP sales_data;
+
+---------
+2
+
+Code:-
+#step-1 
+student_data_maths.csv
+101,John Doe,22,A
+102,Jane Smith,21,B
+
+# step 2 
+student_data_science.csv
+201,Emily Davis,23,A
+202,Michael Brown,24,B
+
+Terminal-1 
+hdfs dfs -put /home/cloudera/Desktop/student_data_maths.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/student_data_science.csv /user/cloudera/
+hdfs dfs -ls
+
+1. Start the hive
+hive
+2. Create the database 
+CREATE DATABASE IF NOT EXISTS student_db;
+USE student_db;
+
+3. Create a partitioned table 
+
+CREATE TABLE student_data (
+    student_id INT,
+    student_name STRING,
+    age INT,
+    grade STRING
+)
+PARTITIONED BY (course STRING)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+4. Load data into partitioned table
+
+ALTER TABLE student_data ADD PARTITION (course='Mathematics');
+LOAD DATA INPATH '/user/cloudera/student_data_maths.csv'
+INTO TABLE student_data PARTITION (course='Mathematics');
+
+ALTER TABLE student_data ADD PARTITION (course='Science');
+LOAD DATA INPATH '/user/cloudera/student_data_science.csv'
+INTO TABLE student_data PARTITION (course='Science');
+
+5. Display available partitions
+
+SHOW PARTITIONS student_data;
