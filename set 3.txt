@@ -36,7 +36,7 @@ LOAD DATA INPATH '/user/cloudera/sales.csv' INTO TABLE sales_data;
 
 4. Display all data 
 
-DUMP sales_data;
+SELECT * FROM sales_data;
 
 ---------
 2
@@ -89,3 +89,4 @@ INTO TABLE student_data PARTITION (course='Science');
 5. Display available partitions
 
 SHOW PARTITIONS student_data;
+
