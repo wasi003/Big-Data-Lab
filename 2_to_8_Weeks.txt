@@ -1,0 +1,414 @@
+Week 2( Excercise 2 Implementing Word Count using Hadoop
+MapReduce)
+(I). Create a new directory
+(ii). Create three files and type the corresponding content
+(iii). List the files and directory
+(Iv). Make the mapper and reducer scripts
+Ans:
+Input.txt :hadoop is great
+hadoop is scalable
+hadoop is open-source
+
+mapper.py :#!/usr/bin/env python3
+import sys
+def mapper():
+for line in sys.stdin:
+line=line.strip()
+words=line.spilt()
+for word in words:
+print("%s\t%d"%(word,1))
+if __name__=="__main__":
+mapper()
+
+reducer.py :#!/usr/bin/env python3
+import sys
+def reducer():
+
+current_word = None
+current_count = 0
+for line in sys.stdin:
+line = line.strip()
+word, count = line.split('\t')
+try:
+count = int(count)
+except ValueError:
+continue
+if current_word == word:
+current_count += count
+else:
+if current_word:
+print("%s\t%d" % (current_word, current_count))
+current_word = word
+current_count = count
+if __name__ == "__main__":
+reducer()
+
+(I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/input
+hdfs dfs -ls
+
+(ii). Create three files and type the corresponding content
+mapper.py,reducer.py,input.txt
+(iii). List the files and directory
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/input
+
+hdfs dfs -ls
+
+(Iv). Make the mapper and reducer scripts
+chmod +x mapper.py
+chmod +x reducer.py
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py
+
+Week 3: (Implementation word count by skip the stop words using
+Hadoop)
+(I). Create a new directory
+(ii). Create three files and type the corresponding content
+(iii). List the files and directory
+(Iv). Make the mapper and reducer scripts
+Ans:
+Input.txt :hadoop is great
+hadoop is scalable
+hadoop is open-source
+
+mapper.py :#!/usr/bin/env python3
+import sys
+stopwords = ["is", "a", "the", "for", "and", "of", "to", "in", "on", "with", "by", "it"]
+def mapper():
+for line in sys.stdin:
+line = line.strip().lower()
+words = line.split() # Split the line into words
+
+for word in words:
+if word not in stopwords:
+print("%s\t%d" % (word, 1))
+if __name__ == "__main__":
+mapper()
+
+reducer.py :#!/usr/bin/env python3
+import sys
+def reducer():
+current_word = None
+current_count = 0
+for line in sys.stdin:
+line = line.strip()
+word, count = line.split('\t')
+try:
+count = int(count)
+except ValueError:
+continue
+if current_word == word:
+current_count += count
+else:
+if current_word:
+print("%s\t%d" % (current_word, current_count))
+current_word = word
+current_count = count
+if current_word == word:
+print("%s\t%d" % (current_word, current_count))
+
+if __name__ == "__main__":
+reducer()
+
+(I). Create a new directory
+hdfs dfs -mkdir -p /user/cloudera/wordcount/Input
+hdfs dfs -ls
+
+(ii). Create three files and type the corresponding content
+input.txt ,mapper.py,reducer.py
+(iii). List the files and directory
+cd Desktop
+hdfs dfs -put input.txt /user/cloudera/wordcount/Input
+hdfs dfs -ls
+
+(Iv). Make the mapper and reducer scripts
+chmod +x mapper.py
+chmod +x reducer.py
+cat input.txt | python mapper.py
+cat input.txt | python mapper.py | sort | python reducer.py
+
+Week 4:( loading and complex data transformation in pig)
+1. Loading the employee dataset.
+2. Loading the department dataset
+3. Filter employee with salary greater than 70000 and age greater than 30
+Ans:
+employee_data.csv:
+emp_id,emp_name,department_id,Salary,age
+1,John Doe,101,85000,35
+
+2,Jane Smith,102,72000,45
+3,David Brown,101,95000,40
+4,Mary Johnson,103,60000,29
+5,Michael Lee,102,68000,32
+6,Alice White,101,73000,28
+7,Robert Green,104,55000,36
+8,Susan Black,103,78000,33
+9,James Davis,104,51000,25
+10,Linda Clark,101,99000,38
+
+department_data.csv:
+department_id,department_name
+101,Engineering
+102,Marketing
+103,Sales
+104,HR
+105,Operations
+
+Terminal-1:
+hdfs dfs -put /home/cloudera/Desktop/department_data.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/employee_data.csv /user/cloudera/
+hdfs dfs -ls
+
+Teerminal-2:
+Pig -x local
+1. Loading the employee dataset.
+
+employee_data = LOAD '/home/cloudera/Desktop/employee_data.csv'
+
+USING PigStorage(',')
+AS (emp_id:int, emp_name:chararray, department_id:int, salary:float, age:int);
+
+2. Loading the department dataset
+
+department_data = LOAD '/home/cloudera/Desktop/department_data.csv'
+USING PigStorage(',')
+AS (department_id:int, department_name:chararray);
+
+3. Filter employee with salary greater than 70000 and age greater than 30
+
+filtered_employees = FILTER employee_data BY salary > 70000 AND age > 30;
+DUMP filtered_employees;
+
+Week 5: ( advanced Data Transformation using Pig)
+1. Load the product dataset
+2. Load the sales dataset
+3. Join filtered products with grouped sales
+4. Calculate total sales per product
+Ans:
+product_data.csv
+product_id,product_name,price,category
+P001,Laptop,500.0,Electronics
+P002,Smartphone,300.0,Electronics
+P003,Refrigerator,700.0,Appliances
+P004,Headphones,100.0,Electronics
+P005,Microwave,150.0,Appliances
+
+sales_data.csv
+order_id,product_id,quantity,order_date
+1,P001,2,2024-01-15
+2,P002,1,2024-02-05
+3,P003,1,2024-01-25
+4,P004,5,2024-03-12
+5,P005,3,2024-01-30
+
+terminal -1
+hdfs dfs -put /home/cloudera/Desktop/product_data.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/sales_data.csv /user/cloudera/
+hdfs dfs -ls
+
+terminal 2
+pig -x local
+
+1. Load the product dataset
+
+product_data = LOAD '/home/cloudera/Desktop/product_data.csv' USING PigStorage(',')
+AS (product_id:chararray, product_name:chararray, price:float, category:chararray);
+
+2. Load the sales dataset
+
+sales_data = LOAD '/home/cloudera/Desktop/sales_data.csv' USING PigStorage(',')
+AS (order_id:int, product_id:chararray, quantity:int, order_date:chararray);
+
+3. Join filtered products with grouped sales
+
+filtered_products = FILTER product_data BY category == 'Electronics';
+
+grouped_sales = GROUP sales_data BY product_id;
+
+joined_data = JOIN sales_data BY product_id, filtered_products BY product_id;
+
+4. Calculate total sales per product
+
+flat_data = FOREACH joined_data
+GENERATE
+filtered_products::product_name AS product_name,
+(sales_data::quantity * filtered_products::price) AS amount;
+
+grouped = GROUP flat_data BY product_name;
+
+total_sales = FOREACH grouped
+GENERATE group AS product_name,
+SUM(flat_data.amount) AS total_sales;
+
+DUMP total_sales;
+
+Week 6: (creating and querying tables in Hive with SQL)
+1. Start the Pig
+2. Create the table for product ( product id, product name, category and price)
+3. Load the table
+4. Display all data
+
+Ans:
+sales.csv file
+order_id,product_name,category,price,quantity,order_date
+1,Laptop,Electronics,500.0,2,2024-01-15
+2,Smartphone,Electronics,300.0,1,2024-02-05
+3,Refrigerator,Appliances,700.0,1,2024-01-25
+4,Headphones,Electronics,100.0,5,2024-03-12
+5,Microwave,Appliances,150.0,3,2024-01-30
+
+hdfs dfs -put /home/cloudera/Desktop/sales.csv /user/cloudera/
+hdfd dfs -ls
+
+1. Start the Pig
+hive
+
+CREATE DATABASE IF NOT EXISTS sales_db;
+USE sales_db;
+
+2. Create the table for product ( product id, product name, category and price)
+
+CREATE TABLE sales_data (
+order_id INT,
+product_name STRING,
+category STRING,
+price FLOAT,
+quantity INT,
+order_date STRING
+)
+
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+3. Load the table
+
+LOAD DATA INPATH '/user/cloudera/sales.csv' INTO TABLE sales_data;
+
+4. Display all data
+
+DUMP sales_data;
+
+Week 7:( implement partitioning in Hive and querying partitioned
+data)
+1. Start the hive
+2. Create the database
+3. Create a partitioned table
+4. Load data into partitioned table
+5. Display available partitions
+Ans:
+#step-1
+student_data_maths.csv
+101,John Doe,22,A
+102,Jane Smith,21,B
+
+# step 2
+student_data_science.csv
+201,Emily Davis,23,A
+
+202,Michael Brown,24,B
+
+Terminal-1
+hdfs dfs -put /home/cloudera/Desktop/student_data_maths.csv /user/cloudera/
+hdfs dfs -put /home/cloudera/Desktop/student_data_science.csv /user/cloudera/
+hdfs dfs -ls
+
+1. Start the hive
+hive
+2. Create the database
+CREATE DATABASE IF NOT EXISTS student_db;
+USE student_db;
+
+3. Create a partitioned table
+
+CREATE TABLE student_data (
+student_id INT,
+student_name STRING,
+age INT,
+grade STRING
+)
+PARTITIONED BY (course STRING)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+4. Load data into partitioned table
+
+ALTER TABLE student_data ADD PARTITION (course='Mathematics');
+LOAD DATA INPATH '/user/cloudera/student_data_maths.csv'
+INTO TABLE student_data PARTITION (course='Mathematics');
+
+ALTER TABLE student_data ADD PARTITION (course='Science');
+LOAD DATA INPATH '/user/cloudera/student_data_science.csv'
+INTO TABLE student_data PARTITION (course='Science');
+
+5. Display available partitions
+
+SHOW PARTITIONS student_data;
+
+Week 8: (implement Indexing on a Hive table and query indexed
+data)
+1. Start the hive
+2. Create a database
+3. Create a table
+4. Load data into the table
+5. Create an index on the 'course' column
+Ans:
+Code:-
+
+student_data.csv
+1,John Doe,Mathematics,A
+2,Jane Smith,Science,B
+3,Emily Davis,Mathematics,C
+4,Michael Brown,History,A
+5,Lucas White,Mathematics,B
+
+6,Anna Johnson,Science,A
+7,Paul Walker,History,B
+8,Emma Wilson,Mathematics,A
+9,Olivia Brown,Science,C
+10,James Smith,History,A
+
+TERMINAL 1hdfs dfs -put /home/cloudera/Desktop/student_data.csv /user/cloudera/
+
+1. Start the hive
+hive
+
+2. Create a database
+
+CREATE DATABASE IF NOT EXISTS demo_db;
+USE demo_db;
+
+3. Create a table
+
+CREATE DATABASE IF NOT EXISTS demo_db;
+USE demo_db;
+
+-- Step 2: Create a Table
+CREATE TABLE student_data (
+student_id INT,
+student_name STRING,
+course STRING,
+grade STRING
+
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+4. Load data into the table
+
+LOAD DATA INPATH '/user/cloudera/student_data.csv'
+INTO TABLE student_data;
+
+5. Create an index on the 'course' column
+
+CREATE INDEX idx_course
+ON TABLE student_data (course)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+ALTER INDEX idx_course ON student_data REBUILD;
+
+
